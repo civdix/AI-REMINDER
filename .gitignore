@@ -1,0 +1,41 @@
+# Secrets & local keys
+.env
+.secret_key
+*.keystore
+*.jks
+
+# Python backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+*.sqlite3-journal
+tmp_audio/
+uploads/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# React Native / Android mobile
+node_modules/
+mobile/node_modules/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/.kotlin/
+mobile/ios/Pods/
+*.apk
+*.aab
+*.hprof
+
+# OS / logs
+*.log
+.DS_Store
+Thumbs.db

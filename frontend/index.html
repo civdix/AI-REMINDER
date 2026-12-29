@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>AI REMINDER — You Talk. We Remember.</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Global Recording Status Indicator (always visible while recording) -->
+  <div id="global-recording-banner" class="recording-banner hidden" role="status" aria-live="polite">
+    <span class="rec-dot"></span>
+    <strong>RECORDING</strong>
+    <span id="global-rec-timer">00:00</span>
+    <span class="rec-sep">•</span>
+    <span class="rec-note">Visible recording active — participants must consent</span>
+    <button class="btn-xs btn-light" onclick="app.navigate('record')">Open Recorder</button>
+  </div>
+
+  <!-- Auth Shell (Login / Register) -->
+  <div id="auth-shell" class="auth-shell hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo">🧠</div>
+        <div>
+          <h1>AI REMINDER</h1>
+          <p class="tagline">You Talk. We Remember.</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="app.showAuthTab('login')">Sign In</button>
+        <button id="tab-register" class="auth-tab" onclick="app.showAuthTab('register')">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" onsubmit="app.handleLogin(event)">
+        <label>Email
+          <input type="email" id="login-email" required placeholder="you@example.com" autocomplete="email" />
+        </label>
+        <label>Password
+          <input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        <div class="auth-divider"><span>OR</span></div>
+        <button type="button" class="btn btn-demo btn-block" onclick="app.handleDemoLogin()">
+          ✨ Try Demo Mode (Teacher, Rahul, Agent)
+        </button>
+        <p class="privacy-mini">🔒 Local-first &amp; private. Zero ads. Zero data selling.</p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form hidden" onsubmit="app.handleRegister(event)">
+        <label>Your Name
+          <input type="text" id="reg-name" required placeholder="e.g. Shiv" autocomplete="name" />
+        </label>
+        <label>Email
+          <input type="email" id="reg-email" required placeholder="you@example.com" autocomplete="email" />
+        </label>
+        <label>Password
+          <input type="password" id="reg-password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password" />
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="reg-consent" required checked />
+          <span>I understand AI REMINDER is private/local-first and I will obtain consent where required when recording others.</span>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Create Private Account</button>
+      </form>
+
+      <div id="auth-error" class="alert alert-error hidden"></div>
+    </div>
+  </div>
+
+  <!-- App Lock PIN Overlay -->
+  <div id="lock-overlay" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="lock-icon">🔒</div>
+      <h2>App Locked</h2>
+      <p class="muted">Enter your Privacy PIN to access your memories.</p>
+      <form onsubmit="app.unlockWithPin(event)">
+        <input type="password" id="unlock-pin-input" inputmode="numeric" minlength="4" maxlength="12" placeholder="Enter PIN" required class="pin-input" />
+        <div id="unlock-error" class="alert alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">Unlock</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo sm">🧠</div>
+        <div class="brand-copy">
+          <div class="brand-name">AI REMINDER</div>
+          <div class="brand-sub">Personal Memory</div>
+        </div>
+        <button class="mobile-only icon-btn" onclick="app.toggleSidebar(false)" aria-label="Close menu">✕</button>
+      </div>
+
+      <button class="sidebar-cta" onclick="app.navigate('record')">
+        <span>🎙️</span> TALK TO AI
+      </button>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item" data-view="dashboard" onclick="app.navigate('dashboard')"><span>🏠</span> Dashboard</button>
+        <button class="nav-item" data-view="ask" onclick="app.navigate('ask')"><span>🧠</span> Ask My Memory</button>
+        <button class="nav-item" data-view="record" onclick="app.navigate('record')"><span>🎙️</span> Record Conversation</button>
+        <button class="nav-item" data-view="conversations" onclick="app.navigate('conversations')"><span>💬</span> History</button>
+        <button class="nav-item" data-view="memories" onclick="app.navigate('memories')"><span>💎</span> Memories</button>
+        <button class="nav-item" data-view="tasks" onclick="app.navigate('tasks')"><span>✅</span> Tasks</button>
+        <button class="nav-item" data-view="reminders" onclick="app.navigate('reminders')"><span>⏰</span> Reminders</button>
+        <button class="nav-item" data-view="calendar" onclick="app.navigate('calendar')"><span>📅</span> Calendar</button>
+        <button class="nav-item" data-view="people" onclick="app.navigate('people')"><span>👥</span> People</button>
+        <button class="nav-item" data-view="notifications" onclick="app.navigate('notifications')">
+          <span>🔔</span> Notifications
+          <span id="nav-notif-badge" class="badge hidden">0</span>
+        </button>
+        <button class="nav-item" data-view="privacy" onclick="app.navigate('privacy')"><span>🛡️</span> Privacy Center</button>
+        <button class="nav-item" data-view="settings" onclick="app.navigate('settings')"><span>⚙️</span> Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="avatar" id="user-avatar">S</div>
+          <div class="user-meta">
+            <div id="user-name" class="user-name">User</div>
+            <div id="user-privacy-pill" class="user-sub">🔒 Local-First</div>
+          </div>
+        </div>
+        <div class="footer-actions">
+          <button class="icon-btn" title="Lock App" onclick="app.lockApp()">🔒</button>
+          <button class="icon-btn" title="Sign Out" onclick="app.logout()">🚪</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <button class="mobile-only icon-btn" onclick="app.toggleSidebar(true)" aria-label="Open menu">☰</button>
+        <div class="topbar-title">
+          <h2 id="page-title">AI REMINDER</h2>
+          <p id="page-subtitle">Your Personal Memory Assistant</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-soft btn-sm" onclick="app.openIForgot()">🧠 I Forgot</button>
+          <button class="btn btn-soft btn-sm" onclick="app.navigate('notifications')">
+            🔔 <span id="top-notif-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="view-root" class="view-root"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav mobile-only">
+      <button data-view="dashboard" onclick="app.navigate('dashboard')"><span>🏠</span><small>Home</small></button>
+      <button data-view="ask" onclick="app.navigate('ask')"><span>🧠</span><small>Ask</small></button>
+      <button class="fab-nav" data-view="record" onclick="app.navigate('record')"><span>🎙️</span></button>
+      <button data-view="reminders" onclick="app.navigate('reminders')"><span>⏰</span><small>Alerts</small></button>
+      <button data-view="privacy" onclick="app.navigate('privacy')"><span>🛡️</span><small>Privacy</small></button>
+    </nav>
+  </div>
+
+  <!-- Generic Modal -->
+  <div id="modal-root" class="modal-backdrop hidden" onclick="if (event.target === this) app.closeModal()">
+    <div id="modal-card" class="modal-card"></div>
+  </div>
+
+  <!-- Active Triggered Reminder Overlay -->
+  <div id="reminder-trigger-overlay" class="modal-backdrop hidden">
+    <div class="modal-card trigger-card">
+      <div class="trigger-badge" id="trig-mode">🔊 VOICE REMINDER</div>
+      <h2 id="trig-title">Reminder</h2>
+      <p id="trig-message" class="trigger-message"></p>
+      <div id="trig-context" class="context-box hidden"></div>
+      <div id="trig-escalation" class="alert alert-warn hidden"></div>
+      <div class="trigger-actions">
+        <button id="trig-call-btn" class="btn btn-primary hidden" onclick="app.triggerCallAction()">📞 CALL NOW</button>
+        <button class="btn btn-success" onclick="app.triggerMarkDone()">✓ DONE</button>
+        <button class="btn btn-soft" onclick="app.toggleSnoozeMenu()">⏰ REMIND ME LATER</button>
+        <button class="btn btn-outline" onclick="app.triggerViewContext()">📝 VIEW CONTEXT</button>
+        <button class="btn btn-danger-soft" onclick="app.triggerCancel()">❌ CANCEL</button>
+      </div>
+      <div id="trig-snooze-menu" class="snooze-grid hidden">
+        <button class="btn btn-sm btn-soft" onclick="app.triggerSnooze({minutes: 10})">10 minutes</button>
+        <button class="btn btn-sm btn-soft" onclick="app.triggerSnooze({minutes: 30})">30 minutes</button>
+        <button class="btn btn-sm btn-soft" onclick="app.triggerSnooze({minutes: 60})">1 hour</button>
+        <button class="btn btn-sm btn-soft" onclick="app.triggerSnooze({tomorrow: true})">Tomorrow 9 AM</button>
+        <div class="custom-snooze">
+          <input type="datetime-local" id="custom-snooze-dt" />
+          <button class="btn btn-sm btn-primary" onclick="app.triggerCustomSnooze()">Set</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-root" class="toast-root"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/speech.js"></script>
+  <script src="/js/notifications.js"></script>
+  <script src="/js/views.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
